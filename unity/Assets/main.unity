@@ -238,7 +238,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChoirHapticAdvancedBridge
   choirHost: {fileID: 476623315}
-  esp32IP: 192.168.137.105
+  esp32IP: 192.168.137.53
   port: 4210
   additionalTargets: []
   sendRateHz: 100
@@ -249,12 +249,12 @@ MonoBehaviour:
   harmonyGain: 0.1
   beatOnEsp: 1
   beatThreshold: 0.15
-  beatMaxDepth: 0.923
+  beatMaxDepth: 0.66
   beatRateMinHz: 3
   beatRateMaxHz: 15
-  envelopeWeight: 1
+  envelopeWeight: 0.5
   fluxWeight: 0.15
-  onsetBonus: 0.35
+  onsetBonus: 0.23
   noiseGate: 0.0293
   gamma: 0.6
   masterGain: 1.5
@@ -423,10 +423,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MultiClipInput
   host: {fileID: 476623315}
   clips:
-  - {fileID: 8300000, guid: 51ab45c566cd41440a3129e9f1491641, type: 3}
-  - {fileID: 8300000, guid: e114465f6f42e6348b4207bae58276f6, type: 3}
-  - {fileID: 8300000, guid: 300de32717030cb43988351743b648de, type: 3}
-  - {fileID: 8300000, guid: 3e050547fffbcfb429af6636eb6f6aad, type: 3}
+  - {fileID: 8300000, guid: 9ec46b894a35986488251a8a74eaecbd, type: 3}
   loop: 1
   monitor: 1
   monitorVolume: 0.8
