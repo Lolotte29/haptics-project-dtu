@@ -4,7 +4,7 @@ Values are the defaults in code unless "scene" is written (the saved `main.unity
 
 ## The two signal paths and every time constant in them
 
-**Loudness path (the one that works on the bracelet):**
+**Loudness path (the default source; all three sources were tried on the bracelet and felt good, but none has been tuned on the choir):**
 
 ```
 audio -> sum of voices (gain 1/sqrt(N)) -> EnvelopeFollower  [ChoirHost: Envelope Attack 5 ms / Release 10 ms (scene; was 100 in code before)]
@@ -69,9 +69,9 @@ The 0.5 s histogram is the one smoothing of the tension. Before this clean-up it
 
 ## Beating: where it is made
 - **Beat On Esp off:** the bridge multiplies the level by the wobble at about the frame rate and sends 1 byte. Works with any firmware. Keep the top rate below about a quarter of the frame rate.
-- **Beat On Esp on:** the bridge sends 3 bytes (level, depth, rate) and the new firmware makes the wobble at 500 Hz. Rates up to about 60 Hz are possible in principle; whether the actuator can render them is untested (an LRA is resonant, so fast amplitude changes may be weak). The older firmware only reads the first byte and then just plays the level.
+- **Beat On Esp on:** the bridge sends 3 bytes (level, depth, rate) and the new firmware makes the wobble at 500 Hz. Rates up to about 60 Hz are possible in principle; the default range (3-12 Hz) was tried on the bracelet and felt right, but the highest rate the actuator renders clearly was not measured (an LRA is resonant, so fast amplitude changes may be weak). The older firmware only reads the first byte and then just plays the level.
 
-## Overlaps that remain (kept on purpose, say if you want them reduced)
-- **Gate + Gamma + Master Gain + tanh + Max Intensity** all shape the same value. They work together on the bracelet today, so they are untouched; if you want fewer knobs, Gamma and the tanh are the candidates to merge.
+## Overlaps that remain (kept on purpose; can be reduced if needed)
+- **Gate + Gamma + Master Gain + tanh + Max Intensity** all shape the same value. They work together on the bracelet today, so they are untouched; to get fewer knobs, Gamma and the tanh are the candidates to merge.
 - **Flux in the level and the onset punch** both emphasise transients. Set Flux Weight or Onset Bonus to 0 to hear each alone.
 - **Noise Gate sets the loudness threshold for both sources** now; if the music is quiet, raise the per-voice Gain Db first instead of lowering the gate.

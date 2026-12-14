@@ -1,6 +1,6 @@
 # haptics-project-dtu
 
-Real-time musical feature extraction in Unity for a haptics project. Target setup: a 4-singer choir, one microphone each (VB-Cable for now). Later, a Bluetooth/ESP haptic bracelet worn by audience members will play one shared signal derived from the singers. Agents: read [CLAUDE.md](CLAUDE.md).
+Real-time musical feature extraction in Unity for a haptics project. Special course project (DTU, fall 2026): *Feeling the Beat*, a wrist bracelet that lets audience members, in particular deaf and hard-of-hearing festival-goers, feel live music as vibration. This repository is the software part: it analyses a 4-singer choir (one microphone each; VB-Cable or recordings for now) and sends one shared haptic signal over Wi-Fi/UDP to ESP32 bracelets with four LRA actuators. The loudness-based mapping and the two harmony-based mappings were all tried on the bracelet; the harmony analysis was only tested on the Dagstuhl ChoirSet recordings, not on our own choir. Agents: read [CLAUDE.md](CLAUDE.md).
 
 ## Quick start
 
@@ -15,7 +15,9 @@ Details (audio input options, VB-Cable, settings): [docs/unity-setup.md](docs/un
 | Path | Purpose |
 |------|---------|
 | `unity/Assets/Scripts/Dsp/` | Unity-free C# analysis code, in `Core/`, `Voice/`, `Choir/` (the part to test and extend). |
-| `unity/Assets/Scripts/Unity/` | Two small MonoBehaviours: `ChoirHost` (pipeline + on-screen display) and `AudioSourceInput`. |
+| `unity/Assets/Scripts/Unity/` | Unity adapters: `ChoirHost` (pipeline + on-screen display), the inputs (`AudioSourceInput`, `MultiClipInput`), plots and the UDP bridge to the bracelets. |
+| `tools/` | ESP32 bracelet firmware (`beetle_wifi_beating.ino`) and a UDP listener to test without a bracelet. |
+| `report/` | LaTeX skeleton for the software part of the course report. |
 | `dsp/` | Plain .NET project + xUnit tests that compile the DSP files without Unity: `cd dsp && dotnet test Haptics.Dsp.Tests`. |
 | `docs/unity-setup.md` | How to open the project in Unity and try it. |
 | `docs/scripts.md` | Map of every script, grouped by pipeline stage, with status. |
@@ -29,4 +31,6 @@ Details (audio input options, VB-Cable, settings): [docs/unity-setup.md](docs/un
 
 - **Per singer** (2+ sources): pitch only (YIN), to feed harmony analysis. Each channel also has a gain trim, a level meter and a peak/clip meter.
 - **Summed signal** (`Choir.Mix`): level (RMS), spectral centroid / spread / skewness / entropy / flux, zero-crossing rate, onsets, computed once on the sum of all channels, or on the single source when there is only one. YIN pitch tracking is optional per source (HUD toggle).
-- **Next, piece by piece** ([roadmap](docs/roadmap.md)): chord recognition, key estimation, harmonic tension, then mapping to haptics. None of these exist yet.
+- **Harmony** (optional, `Estimate Key`): pitch classes of all voices, key estimate and harmonic tension 0..1. Tested on synthetic signals and the Dagstuhl quartets.
+- **Haptic output** (`ChoirHapticAdvancedBridge`): one intensity from loudness and onsets, from harmonic tension, or the loudness with a tension-driven beating; sent over UDP to one or several bracelets.
+- **Not done** ([roadmap](docs/roadmap.md)): chord recognition, live multi-microphone input, a measured latency.

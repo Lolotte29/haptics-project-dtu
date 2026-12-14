@@ -1,6 +1,6 @@
 # ESP Wi-Fi link (for the ESP side)
 
-Unity turns the live features of the choir (amplitude envelope, spectral flux, onsets) into **one intensity byte** and sends it over **UDP** to every bracelet. Every ESP receives the same bytes. There is no reply and no connection: just listen on a port and use the newest value.
+Unity turns the live features of the choir (amplitude envelope, spectral flux, onsets, and optionally harmonic tension) into **one intensity byte** and sends it over **UDP** to every bracelet. Every ESP receives the same bytes. There is no reply and no connection: just listen on a port and use the newest value.
 
 The component in use is `ChoirHapticAdvancedBridge` (file `ChoirHostBridge.cs`). The older `UdpHapticSender` (5-byte packet with a sequence number, own send thread) is still in the project but is **not** used in the scene; see the end of this file.
 
@@ -27,7 +27,7 @@ Timing:
 
 ## Network setup
 
-- Could be nice to have our own router for the festival, also we could have a fixed IP address for each ESP if we always work on the same network (I think)
+- For a festival, use our own router or hotspot (not a public network that isolates clients). With a router that supports it, reserve a fixed IP address per bracelet so the Unity target list does not change between sessions.
 - The Unity computer and all ESPs must be on the same network.
 - Unity sends to each ESP's IP and port directly (no broadcast), through one socket, so one unreachable bracelet does not disturb the others.
 
@@ -39,7 +39,6 @@ Timing:
 - Component enabled and no error, but the ESP sees nothing: wrong IP or port, different network or subnet, router client isolation, or a firewall.
 - Vibration is delayed or jerky: Wi-Fi sleep still on, weak signal, or a busy network.
 
-### The following is mainly for Loïc
 ## Unity side: `ChoirHapticAdvancedBridge`
 
 Add it to the same GameObject as `ChoirHost` (or assign the host in the Inspector).
@@ -61,13 +60,15 @@ Add it to the same GameObject as `ChoirHost` (or assign the host in the Inspecto
 `tools/beetle_wifi_unity.ino`: an ESP32-C3 (DFRobot Beetle) with a TCA9548A multiplexer and two DRV2605 drivers (channels 6 and 7) for two LRAs, in open-loop real-time (RTP) mode at a fixed 170 Hz. It reads 1-byte packets, keeps the newest, clamps to 0..127 and writes it to both actuators. So the only thing Unity can control is the **amplitude**, and both actuators always get the same value. Not yet in the firmware: the safety timeout described above (the last value stays if Unity stops) and keeping the Wi-Fi credentials out of the file.
 
 ### New firmware: `tools/beetle_wifi_beating.ino`
-An Arduino sketch (`tools/beetle_wifi_beating.ino`). **Setup:** the Wi-Fi name and password are the two constants `ssid` and `password` near the top of the file, so they are in the repository: use a network whose password you do not mind sharing, or do not commit that edit. Same hardware and drive settings as the older file, plus: the 3-byte packet with the ESP-side beating (500 Hz updates, 400 kHz I2C), a 300 ms safety timeout (vibration off when Unity stops), and the IP printed every 10 s on the serial monitor. Untested on hardware: check the serial monitor for `IP:` and `(receiving)`, then raise `Beat Rate Max Hz` step by step to find what the actuator can render.
+An Arduino sketch (`tools/beetle_wifi_beating.ino`) for the full bracelet: ESP32-C3 Beetle, TCA9548A multiplexer, an MPU-6050 on channel 0 and four DRV2605 drivers with four LRAs on channels 4 to 7. All four actuators receive the same amplitude. **Setup:** the Wi-Fi name and password are the two constants `ssid` and `password` near the top of the file, so they are in the repository (and in its git history): use a network whose password may be shared, change the network's password after the project, or do not commit that edit. The sketch also has the 3-byte packet with the ESP-side beating (500 Hz updates, 400 kHz I2C), a 300 ms safety timeout (vibration off when Unity stops) and the IP printed every 10 s on the serial monitor. The MPU-6050 is initialised and its readings are only printed to the serial monitor every 5 s: nothing is sent back to Unity yet (that belongs to the visuals part of the project).
+
+Status: all three Unity sources (*Envelope*, *Harmony*, *Env + beat*) were tried on the bracelet and felt right to the authors. Not measured: the highest beat rate the actuator renders clearly (raise `Beat Rate Max Hz` step by step to find it) and the end-to-end latency. Check the serial monitor for `IP:` and `(receiving)` when something does not arrive.
 
 ## Test without an ESP
 
 1. In Unity set **Esp32 IP** to `127.0.0.1` (empty the extra list) and press Play with audio running.
 2. In a terminal at the repository root: `python tools/udp_listen.py`
-3. You should see an `intensity` value and bar moving. The packet rate is lower than the send rate because unchanged values are only resent every keep-alive interval (about 10 pkt/s at silence or a steady note, more when the level moves).
+3. Expected output: an `intensity` value and bar that move. The packet rate is lower than the send rate because unchanged values are only resent every keep-alive interval (about 10 pkt/s at silence or a steady note, more when the level moves).
 
 To test with a real ESP, use its IP instead of `127.0.0.1`.
 

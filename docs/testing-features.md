@@ -1,6 +1,6 @@
 # What to expect when testing the features
 
-Use this while checking the on-screen panel in Unity. The numbers are **expectations from the unit tests and typical audio behaviour, not measurements on your setup**; the point is to compare what you see against the shape of the behaviour. Write down where reality differs: that is what we tune next.
+Use this while checking the on-screen panel in Unity. The numbers are **expectations from the unit tests and typical audio behaviour, not measurements on a specific setup**; the point is to compare what is shown against the shape of the behaviour. Write down where reality differs: that is what we tune next.
 
 Test with a **single voice first** (other channels muted or at -40 dB), then with all four. Sing steady vowels ("aa", "oo"), then phrases.
 
@@ -45,7 +45,7 @@ Test with a **single voice first** (other channels muted or at -40 dB), then wit
 |---------|--------------|
 | A voice stays `--` while singing | Level too low (raise gain), or that channel receives silence (wrong input channel). |
 | Two voices show the same note | Microphone bleed: one mic hears the neighbour. Lower the quieter mic's gain or move the mics. |
-| Pitch always an octave off | Voice outside the YIN search range (100-1100 Hz by default). |
+| Pitch always an octave off | Voice outside the YIN search range (65-1100 Hz by default, set per voice with Pitch Min/Max Hz on the ChoirHost). |
 | Only voice 1 (and 2) respond | The input adapter only delivers 1-2 channels; see [mic-input.md](mic-input.md). |
 | The mix level is dominated by one singer | Lower that channel's gain with `-`. |
 
@@ -61,4 +61,10 @@ Test with a **single voice first** (other channels muted or at -40 dB), then wit
 - The two parts are shown: "key" (how far the notes are from the tonic triad) and "dissonance" (how crowded the notes are). A single held note has high key distance unless it is the tonic: this is expected.
 - Before a key is found (first seconds) only the dissonance part is used.
 - Constants are first guesses; if it is always high or always flat on a recording, say so and they will be retuned.
+- So far key and tension were only looked at on the Dagstuhl quartets and on synthetic tests, not on our own choir. The harmony sources on the bracelet (*Harmony*, *Env + beat*) were tried and felt fine, but how well tension follows the music has not been evaluated.
+
+## On the bracelet
+- Start with *Envelope*: wearing it, the vibration should follow the loudness and give a small punch at note starts, with silence when nobody sings.
+- Silence must give no vibration (check with all singers quiet; raise the Noise Gate or lower the room noise otherwise).
+- Unplug or stop Unity: the bracelet must stop within about 300 ms (firmware timeout).
 

@@ -1,7 +1,7 @@
 # Script map
 
-Goal: features + YIN pitch -> chord / key recognition -> harmonic tension -> (later) haptic mapping.
-Only the first part exists. Planned scripts are listed at the bottom and are **not created yet**.
+Goal: features + YIN pitch -> key estimation -> harmonic tension -> haptic mapping -> Wi-Fi/UDP -> bracelets.
+All of this exists. Chord recognition is the one planned script that is **not created yet** (listed at the bottom).
 
 ```
 audio in -> Voice/ (per singer: pitch; features on the mix) -> Choir/ (ensemble: chord, key, tension) -> haptics (later)
@@ -25,7 +25,7 @@ Status: **done** = implemented and unit-tested on synthetic signals; **untested*
 | Folder | Script | What it does | Status |
 |--------|--------|--------------|--------|
 | `Core/` | `Fft.cs` | Radix-2 FFT + Hann window | done |
-| `Core/` | `Yin.cs` | YIN pitch detector (100-1100 Hz) | done (CPU cost unmeasured) |
+| `Core/` | `Yin.cs` | YIN pitch detector (range per voice, default 65-1100 Hz) | done (CPU cost unmeasured) |
 | `Voice/` | `FeatureFrame.cs` | Spectral features of one frame (data) | done |
 | `Voice/` | `FeatureExtractor.cs` | RMS, centroid, spread, skewness, entropy, ZCR, flux, onset | done |
 | `Voice/` | `VoiceFrame.cs` | What is known about one singer: pitch and confidence (data) | done |
@@ -49,7 +49,7 @@ Status: **done** = implemented and unit-tested on synthetic signals; **untested*
 | `ChoirHost.cs` | Owns `Choir` (`voiceCount` field sets the mode), exposes `HarmonyAnalyzer`, debug display of pitch/note per voice, mode, mix centroid/level, chord root | untested in Unity |
 | `HudStyle.cs` | Shared dark skin for all IMGUI overlays (panels, labels, buttons, level bars); call `HudStyle.Apply()` at the start of an `OnGUI` | untested in Unity |
 | `FeatureVisualizer.cs` | Optional; add to the `Choir` GameObject. Scrolling plots: pitch with one line per singer, then RMS, centroid, spread, skewness, entropy, ZCR, flux + onsets of the mix | untested in Unity |
-| `ChoirHostBridge.cs` | Class `ChoirHapticAdvancedBridge` (the sender in use): source switch *Envelope* (envelope + flux + onset -> gate, gamma, soft clip, smoothing) *Harmony* (tension -> intensity, slower smoothing, only while singing) or *EnvelopeBeat* (envelope with a tension-driven beating), buttons in the Game view -> one intensity byte over UDP to one or several ESPs, resent at least every keep-alive interval; errors logged once | works with the ESP (per the author); keep-alive, multi-target and error handling added, not yet tried in Unity. The file name differs from the class name |
+| `ChoirHostBridge.cs` | Class `ChoirHapticAdvancedBridge` (the sender in use): source switch *Envelope* (envelope + flux + onset -> gate, gamma, soft clip, smoothing) *Harmony* (tension -> intensity, slower smoothing, only while singing) or *EnvelopeBeat* (envelope with a tension-driven beating), buttons in the Game view -> one intensity byte over UDP to one or several ESPs, resent at least every keep-alive interval; errors logged once | all three sources were tried on the bracelet and the authors were happy with them (harmony only on the Dagstuhl dataset, not on our own choir). The file name differs from the class name |
 | `UdpHapticSender.cs` | Older sender, not used in the scene: own thread sends `ChoirHost.Envelope` as a 5-byte packet over UDP to a list of ESP IPs (default 200 pkt/s), status line in the Game view | untested in Unity; packet format unit-tested |
 | `AudioSourceInput.cs` | Feeds a clip (audio thread) or a capture device read directly from the mic buffer (main thread, VB-Cable) into `ChoirHost` | untested; reads one device's channels only |
 | `MultiClipInput.cs` | One mono clip per singer (e.g. Dagstuhl ChoirSet) -> channel i / voice i; plays them (monitor) and feeds the analysis on the audio clock | untested in Unity; the interleaving is `Dsp/Core/ChannelMap` (tested). A live multi-mic adapter would be a sibling calling `ChoirHost.Push` |
@@ -61,7 +61,5 @@ Tests: `dsp/Haptics.Dsp.Tests/` (`cd dsp && dotnet test Haptics.Dsp.Tests`), one
 | # | Script (in `Dsp/Choir/`) | Input -> output |
 |---|--------------------------|-----------------|
 | 2 | `ChordRecognizer.cs` | all `VoiceFrame` pitches -> chord (root + quality); implements `IHarmonyAnalyzer` |
-| 4 | 5 | extend `HarmonyFrame` | add tension next to the key and chord |
-| 6 | `Dsp/Haptic/` | tension + loudness -> intensity/pulse, then the Bluetooth sink |
 
 Rules: one type per file, file named after the type, folder = pipeline stage.
